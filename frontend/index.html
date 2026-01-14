@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybertube Membership Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .logo {
+            margin-bottom: 30px;
+        }
+        
+        .logo i {
+            font-size: 50px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .logo h1 {
+            color: #333;
+            font-size: 28px;
+        }
+        
+        .logo p {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .login-box h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .password-container {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+            font-weight: 500;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .id-list {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+        }
+        
+        .id-list h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .id-list table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .id-list th {
+            background: #e9ecef;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        .id-list td {
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        .id-list tr:hover {
+            background: #f1f3f5;
+        }
+        
+        .admin-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .admin-btn:hover {
+            background: #5a6268;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <i class="fas fa-shield-alt"></i>
+            <h1>Cybertube</h1>
+            <p>Student Access Portal</p>
+        </div>
+        
+        <div class="login-box">
+            <h2>Student Login</h2>
+            
+            <div id="message" class="message"></div>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="teacherId">
+                        <i class="fas fa-id-card"></i> Student ID
+                    </label>
+                    <input type="text" id="teacherId" placeholder="Enter your ID (e.g. CYB342025001)" autocomplete="off" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-container">
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-password" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" id="loginBtn" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> 
+                    <span id="btnText">Login to Dashboard</span>
+                    <div class="spinner hidden" id="spinner"></div>
+                </button>
+            </form>
+            
+            <div class="id-list" style="display: none;">
+                <h4><i class="fas fa-key"></i> Valid Teacher IDs & Passwords:</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Teacher ID</th>
+                            <th>Password</th>
+                            <th>Teacher Name</th>
+                        </tr>
+                    </thead>
+                    <tbody id="credentialsTable">
+                        <!-- Filled by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+           <!-- <button class="admin-btn" id="addUserBtn">
+                <i class="fas fa-user-plus"></i> Add New Student (Admin)
+            </button>-->
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+   <!-- <div class="modal" id="addUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Student</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label for="newTeacherId">Student ID</label>
+                    <input type="text" id="newTeacherId" required>
+                </div>
+                <div class="form-group">
+                    <label for="newTeacherName">Student Name</label>
+                    <input type="text" id="newTeacherName" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Password</label>
+                    <input type="password" id="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="submit-btn">Register Student</button>
+                </div>
+            </form>
+        </div>
+    </div>-->
+
+    <script>
+        // Teacher credentials database
+        const teacherCredentials = {
+            // Format: ID: { password: "pass", name: "Name" }
+            'T001': { password: 'cyber123', name: 'Prof. John Smith' },
+            'T002': { password: 'secure456', name: 'Dr. Sarah Johnson' },
+            'T003': { password: 'teach789', name: 'Mr. David Wilson' },
+            'ADMIN': { password: 'admin123', name: 'Administrator' },
+            'CS001': { password: 'cs2024', name: 'CS Department' }
+        };
+        
+        // Admin password for adding new users
+        const ADMIN_PASSWORD = 'master123';
+        
+        // DOM Elements
+        const loginForm = document.getElementById('loginForm');
+        const messageDiv = document.getElementById('message');
+        const togglePasswordBtn = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const btnText = document.getElementById('btnText');
+        const spinner = document.getElementById('spinner');
+        const credentialsTable = document.getElementById('credentialsTable');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const addUserModal = document.getElementById('addUserModal');
+        const closeModalBtn = document.querySelector('.close-btn');
+        const cancelBtn = document.querySelector('.cancel-btn');
+        const addUserForm = document.getElementById('addUserForm');
+        
+        // Initialize
+        init();
+        
+        function init() {
+            // Populate credentials table
+            updateCredentialsTable();
+            
+            // Event Listeners
+            loginForm.addEventListener('submit', handleLogin);
+            togglePasswordBtn.addEventListener('click', togglePassword);
+            addUserBtn.addEventListener('click', showAddUserModal);
+            closeModalBtn.addEventListener('click', hideAddUserModal);
+            cancelBtn.addEventListener('click', hideAddUserModal);
+            addUserForm.addEventListener('submit', handleAddUser);
+            
+            // Close modal when clicking outside
+            addUserModal.addEventListener('click', function(e) {
+                if (e.target === this) hideAddUserModal();
+            });
+            
+            // Auto-focus on ID input
+            document.getElementById('teacherId').focus();
+        }
+        
+        function updateCredentialsTable() {
+            let tableHTML = '';
+            
+            for (const [id, data] of Object.entries(teacherCredentials)) {
+                tableHTML += `
+                    <tr>
+                        <td><strong>${id}</strong></td>
+                        <td>${data.password}</td>
+                        <td>${data.name}</td>
+                    </tr>
+                `;
+            }
+            
+            credentialsTable.innerHTML = tableHTML;
+        }
+        
+        function togglePassword() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            togglePasswordBtn.innerHTML = type === 'password' ? 
+                '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+        }
+        
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const teacherId = document.getElementById('teacherId').value.trim().toUpperCase();
+            const password = document.getElementById('password').value;
+            
+            // Clear previous message
+            messageDiv.className = 'message';
+            messageDiv.textContent = '';
+            
+            // Validation
+            if (!teacherId || !password) {
+                showMessage('Please enter both ID and password', 'error');
+                return;
+            }
+            
+            // Show loading
+            loginBtn.disabled = true;
+            btnText.textContent = 'Logging in...';
+            spinner.classList.remove('hidden');
+            
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // Check credentials
+            if (teacherCredentials[teacherId]) {
+                if (teacherCredentials[teacherId].password === password) {
+                    // Login successful
+                    showMessage(`Welcome ${teacherCredentials[teacherId].name}!`, 'success');
+                    
+                    // Save user data
+                    const teacherData = {
+                        id: teacherId,
+                        name: teacherCredentials[teacherId].name,
+                        timestamp: new Date().toISOString()
+                    };
+                    localStorage.setItem('teacher', JSON.stringify(teacherData));
+                    
+                    // Redirect after delay
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                    
+                } else {
+                    showMessage('Incorrect password', 'error');
+                }
+            } else {
+                showMessage('Invalid Teacher ID', 'error');
+            }
+            
+            // Reset button
+            loginBtn.disabled = false;
+            btnText.textContent = 'Login to Dashboard';
+            spinner.classList.add('hidden');
+        }
+        
+        function showAddUserModal() {
+            // Ask for admin password
+            const adminPass = prompt('Enter Admin Password to add new teacher:');
+            
+            if (adminPass === ADMIN_PASSWORD) {
+                addUserModal.style.display = 'block';
+                document.getElementById('newTeacherId').focus();
+            } else if (adminPass !== null) {
+                alert('Incorrect admin password!');
+            }
+        }
+        
+        function hideAddUserModal() {
+            addUserModal.style.display = 'none';
+            addUserForm.reset();
+        }
+        
+        function handleAddUser(e) {
+            e.preventDefault();
+            
+            const newId = document.getElementById('newTeacherId').value.trim().toUpperCase();
+            const newName = document.getElementById('newTeacherName').value.trim();
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Validation
+            if (!newId || !newName || !newPassword || !confirmPassword) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+            
+            if (teacherCredentials[newId]) {
+                alert('Teacher ID already exists');
+                return;
+            }
+            
+            // Add new teacher
+            teacherCredentials[newId] = {
+                password: newPassword,
+                name: newName
+            };
+            
+            // Update table
+            updateCredentialsTable();
+            
+            // Hide modal
+            hideAddUserModal();
+            
+            // Show success
+            alert(`Teacher ${newName} (${newId}) added successfully!\nPassword: ${newPassword}`);
+            
+            // Clear form
+            document.getElementById('teacherId').value = newId;
+            document.getElementById('password').value = newPassword;
+        }
+        
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+        }
+        
+        // Add modal styles
+        const modalStyles = `
+            .modal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 1000;
+                justify-content: center;
+                align-items: center;
+            }
+            
+            .modal-content {
+                background: white;
+                padding: 30px;
+                border-radius: 15px;
+                width: 90%;
+                max-width: 500px;
+            }
+            
+            .modal-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 20px;
+            }
+            
+            .modal-header h3 {
+                color: #333;
+                margin: 0;
+            }
+            
+            .close-btn {
+                background: none;
+                border: none;
+                font-size: 28px;
+                color: #999;
+                cursor: pointer;
+                padding: 0;
+                width: 30px;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .close-btn:hover {
+                color: #333;
+            }
+            
+            .form-group {
+                margin-bottom: 20px;
+            }
+            
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                color: #555;
+                font-weight: 600;
+            }
+            
+            .form-group input {
+                width: 100%;
+                padding: 12px;
+                border: 2px solid #ddd;
+                border-radius: 8px;
+                font-size: 16px;
+            }
+            
+            .form-actions {
+                display: flex;
+                gap: 10px;
+                justify-content: flex-end;
+                margin-top: 30px;
+            }
+            
+            .cancel-btn {
+                background: #e0e0e0;
+                color: #333;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+            }
+            
+            .submit-btn {
+                background: #667eea;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+            }
+        `;
+        
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = modalStyles;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
